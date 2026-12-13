@@ -1,0 +1,57 @@
+/* ELIF OS 3.0 — interaction and responsive polish
+   Keeps the established dark / editorial ELIF visual identity. */
+:root{
+  --motion-fast:150ms;
+  --motion-ui:220ms;
+  --ease-ui:cubic-bezier(.2,.75,.25,1);
+  --focus-ring:0 0 0 3px rgba(239,159,190,.22);
+}
+html{scroll-behavior:smooth;scroll-padding-top:82px}
+button,a,input,select,textarea,[role="button"]{-webkit-tap-highlight-color:transparent}
+button{transition:background-color var(--motion-fast) var(--ease-ui),border-color var(--motion-fast) var(--ease-ui),color var(--motion-fast) var(--ease-ui),transform var(--motion-fast) var(--ease-ui),box-shadow var(--motion-fast) var(--ease-ui)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:0;box-shadow:var(--focus-ring);border-color:var(--pink2)!important}
+button:active{transform:translateY(1px)}
+.panel,.tile,.widget,.cal-day,.modalbox{box-shadow:0 8px 26px rgba(0,0,0,.12)}
+.panel{transition:border-color var(--motion-ui) var(--ease-ui),background var(--motion-ui) var(--ease-ui)}
+.panel:hover{border-color:rgba(239,159,190,.28)}
+.tile,.primary,.ghost,.search,.nav button,.focus button,.row button{touch-action:manipulation}
+.tile:hover{box-shadow:0 12px 30px rgba(0,0,0,.2)}
+.primary:hover{background:#ad6d88;border-color:#f0a9c5}
+.ghost:hover,.search:hover{border-color:#745064;background:#1b151a}
+.nav button{transition:background var(--motion-ui) var(--ease-ui),color var(--motion-ui) var(--ease-ui),padding var(--motion-ui) var(--ease-ui)}
+.modal{opacity:0;visibility:hidden;transition:opacity var(--motion-ui) var(--ease-ui),visibility var(--motion-ui) var(--ease-ui);backdrop-filter:blur(0)}
+.modal.open{opacity:1;visibility:visible;backdrop-filter:blur(5px)}
+.modalbox{transform:translateY(12px) scale(.985);opacity:.85;transition:transform 260ms var(--ease-ui),opacity 220ms var(--ease-ui);will-change:transform}
+.modal.open .modalbox{transform:translateY(0) scale(1);opacity:1}
+.toast{transition:opacity 180ms var(--ease-ui),transform 220ms var(--ease-ui)}
+input,select,textarea{accent-color:var(--pink)}
+.field input:focus,.field select:focus,.field textarea:focus,.enh-input:focus,.enh-select:focus,.enh-textarea:focus{border-color:var(--pink)!important;outline:0;box-shadow:var(--focus-ring)}
+.viewhead{gap:14px}
+.viewhead .primary{white-space:nowrap}
+.data>.panel{min-width:0}
+.row{min-height:38px}
+.empty-state{border:1px dashed rgba(239,159,190,.2);border-radius:12px;padding:24px 16px}
+.tag{line-height:1.35}
+@media(max-width:900px){
+  .nav button{min-height:44px}
+  .tile{min-height:145px}
+  .data{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .panel{padding:13px}
+}
+@media(max-width:640px){
+  .top{gap:9px}
+  .search{min-width:0}
+  .viewhead{margin-top:18px}
+  .viewhead h1{font-size:27px}
+  .viewhead p{line-height:1.55}
+  .viewhead .primary{align-self:stretch}
+  .data{grid-template-columns:minmax(0,1fr)}
+  .panel{border-radius:13px}
+  .modal{align-items:flex-end;padding:10px}
+  .modalbox{width:100%;max-height:min(88dvh,760px);border-radius:18px 18px 12px 12px;padding:20px 17px calc(18px + env(safe-area-inset-bottom))}
+  .field input,.field select,.field textarea,.enh-input,.enh-select,.enh-textarea{font-size:16px}
+  .toast{bottom:calc(16px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
