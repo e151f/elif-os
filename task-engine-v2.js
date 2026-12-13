@@ -5,7 +5,7 @@
   const today=()=>core()?.today?.()||(()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`})();
   const uid=()=>crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`;
   const read=()=>core()?.read?.()||JSON.parse(localStorage.getItem(KEY)||'{}');
-  const write=s=>{if(core()?.write){core().write(s);return}localStorage.setItem(KEY,JSON.stringify(s))};
+  const write=s=>{let saved;if(core()?.write)saved=core().write(s);else{localStorage.setItem(KEY,JSON.stringify(s));saved=JSON.parse(localStorage.getItem(KEY)||'null')}if(!saved||!Array.isArray(saved.tasks))throw new Error('Task persistence verification failed');return saved};
   const active=x=>(x?.status||'active')==='active';
   const esc=s=>String(s??'').replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));
   const ensure=s=>{s.tasks??=[];s.projects??=[];s.goals??=[];s.tasks.forEach(t=>{t.status??='active';t.done=!!t.done;t.priority??='medium';t.projectId??=null;t.goalId??=null;t.parentId??=null;t.recurrence??='none';t.createdAt??=new Date().toISOString();t.history??=[]});return s};
