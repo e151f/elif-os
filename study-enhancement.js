@@ -14,7 +14,7 @@
     const s=read();s.studySessions=Array.isArray(s.studySessions)?s.studySessions:[];
     const end=new Date(),mins=Math.max(0,Math.round((end-new Date(startedAt))/60000));
     const activePlan=(()=>{try{return JSON.parse(localStorage.getItem('elif-os-active-study-plan')||'null')}catch{return null}})();
-    if(mins>0)s.studySessions.push({id:sessionId||Date.now(),date:startedAt.slice(0,10),start:startedAt,end:end.toISOString(),minutes:mins,mode,...(activePlan?{planId:activePlan.id,title:activePlan.title,subject:activePlan.subject}:{} )});
+    if(mins>0)s.studySessions.push({id:sessionId||Date.now(),date:startedAt.slice(0,10),start:startedAt,end:end.toISOString(),minutes:mins,mode,completed:!!completed,countedMinutes:completed&&mode!=='short'&&mode!=='long'?Math.round(durations[mode]/60):0,...(activePlan?{planId:activePlan.id,title:activePlan.title,subject:activePlan.subject}:{} )});
     if(completed&&mode!=='short'&&mode!=='long'){
       s.studyLog=s.studyLog||{};s.studyLog[day()]=Number(s.studyLog[day()]||0)+Math.round(durations[mode]/60);
     }
