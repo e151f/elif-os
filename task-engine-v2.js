@@ -26,9 +26,11 @@
       if(!title){formEl.dataset.saving='';formEl.querySelector('[name="title"]')?.focus();return}
       const id=formEl.dataset.id||'';
       const data={title,date:String(fd.get('date')||today()),priority:String(fd.get('priority')||'medium'),projectId:String(fd.get('projectId')||'')||null,goalId:String(fd.get('goalId')||'')||null,recurrence:String(fd.get('recurrence')||'none'),notes:String(fd.get('notes')||'').trim()};
+      let savedId=id;
       if(id){const task=s.tasks.find(x=>x.id===id);if(!task)throw new Error('Task not found');Object.assign(task,data);addHistory(task,'edited')}
-      else{const task={id:uid(),...data,done:false,status:'active',parentId:formEl.dataset.parent||null,history:[],createdAt:new Date().toISOString()};addHistory(task,'created');s.tasks.push(task)}
-      write(s);closeModal();refresh();
+      else{const task={id:uid(),...data,done:false,status:'active',parentId:formEl.dataset.parent||null,history:[],createdAt:new Date().toISOString()};savedId=task.id;addHistory(task,'created');s.tasks.push(task)}
+      const persisted=write(s);const verified=persisted.tasks.find(x=>x.id===savedId);if(!verified||verified.title!==title)throw new Error('Task save verification failed');
+      closeModal();refresh();
       if(typeof window.toast==='function')window.toast('Task saved ✓');
     }catch(err){console.error('ELIF OS task save failed',err);formEl.dataset.saving='';if(typeof window.toast==='function')window.toast('Could not save task');else alert('Could not save task.');}
   }
