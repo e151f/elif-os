@@ -1,32 +1,36 @@
-# ELIF OS v1.4
+# ELIF OS 3.0
 
-A mobile-first personal operating system. Local-first, with optional free Supabase cloud sync and an in-app automation engine.
+A mobile-first personal operating system for study, routines, health-adjacent daily logs, money, meals, projects, and journaling.
 
-## What is new
-- Goal → Project → Task data flow
-- Habit streaks and consistency
-- Study + spaced repetition
-- Glow-up routines, water and sleep
-- Wallet, accounts, categories and limits
-- Meal planner, recipes, ingredients and grocery list
-- Journal, priorities and dashboard
-- Optional Supabase authentication + cloud sync
-- Automation rules: daily check-in, weekly review, overdue guard, study review
-- Notification permission control
-- Versioned service worker cache
+ELIF OS keeps its established dark editorial identity and uses a local-first architecture. The interface is designed to remain useful without a separate AI service: records are stored in the app, while ChatGPT can review exported or shared logs and provide periodic recommendations.
 
-## Free cloud sync setup
-1. Create a free Supabase project.
-2. Open SQL Editor and run `supabase-schema.sql`.
-3. Copy the project URL and anon/publishable key from Supabase.
-4. Open ELIF OS → Settings → Cloud Sync.
-5. Save the URL/key, create an account or sign in.
-6. Use **Sync now**. Repeat the same setup on your other devices.
+## Core systems
+- Goal → Project → Task execution and progress
+- Habit tracking and consistency history
+- Study sessions, study planning, and study history
+- Calendar view combining classes, tasks, habits, study, workouts, sleep, water, meals, journal entries, and events
+- Glow-up routines and daily body logs
+- Wallet and transaction tracking
+- Meal planning, pantry, and shopping list
+- Journal entries with mood and prompts
+- Memory / pattern summaries based on recorded activity
+- Optional Supabase authentication and cloud sync
 
-The app never needs a Supabase service-role key. Only the public anon/publishable key is used in the browser, and RLS restricts rows to the authenticated user.
+## 3.0 interface update
+- Refined responsive spacing and mobile touch targets
+- Smoother modal, toast, and navigation transitions
+- Clear keyboard focus states and improved form focus styling
+- Reduced-motion support for accessibility
+- Mobile-friendly bottom-sheet modal presentation
+- Asset cache version refreshed to avoid stale interface files
 
-## Important automation limitation
-Browser/PWA automation is reliable while ELIF OS is open (and on launch). iOS does not guarantee arbitrary JavaScript execution in a closed PWA, so this version does not pretend to provide background scheduling it cannot guarantee. Notifications can be enabled when supported by the device/browser.
+## Data and privacy
+Most app records are stored locally in the browser on the device where they were entered. Clearing browser/site data can remove local records. Use the app's available export/backup controls before changing devices or clearing website data. Optional Supabase sync can be configured for cross-device persistence.
+
+The browser uses only a Supabase publishable/anon key; never place a service-role key in client-side code. Row-level security must be enabled for user data.
+
+## Automation limitation
+Browser/PWA automation is reliable while ELIF OS is open (and on launch). iOS does not guarantee arbitrary JavaScript execution in a closed PWA, so ELIF OS does not claim to run arbitrary background jobs while fully closed. Notifications depend on browser and device support.
 
 ## Hosting
-Host the folder as a static site on GitHub Pages or Cloudflare Pages. No paid Apple developer account or App Store distribution is required for the PWA approach.
+ELIF OS is a static web app and can be hosted on GitHub Pages or Cloudflare Pages.
