@@ -27,7 +27,7 @@
     return s;
   }
   function read(){try{const raw=JSON.parse(localStorage.getItem(KEY)||'null');return raw?normalize(raw):null}catch{return null}}
-  function write(s){localStorage.setItem(KEY,JSON.stringify(normalize(s)));return read()}
+  function write(s){const normalized=normalize(s);localStorage.setItem(KEY,JSON.stringify(normalized));const saved=read();if(!saved)throw new Error('ELIF state write verification failed');window.dispatchEvent(new CustomEvent('elif:statechange'));return saved}
   function health(s=read()){
     if(!s)return {ok:true,exists:false,issues:[]};
     const issues=[];
