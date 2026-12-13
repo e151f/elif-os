@@ -1,7 +1,7 @@
 (()=>{
   const KEY='elif-os-v2-state';
   const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch{return null}};
-  const save=s=>{localStorage.setItem(KEY,JSON.stringify(s));location.reload()};
+  const save=s=>{localStorage.setItem(KEY,JSON.stringify(s));const p=document.querySelector('#view')?.dataset.page||'home';if(typeof window.ELIFNavigate==='function')window.ELIFNavigate(p);else{sessionStorage.setItem('elif-os-return-page',p);location.reload()}};
   const uid=()=>crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`;
   const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
   const esc=s=>String(s??'').replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));
