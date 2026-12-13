@@ -38,6 +38,35 @@
   function render(force=false){const view=document.querySelector('#view');if(!view||view.dataset.page!=='tasks')return;const host=view.querySelector('.data, .list');if(!host)return;if(!force&&host.querySelector('.te-v2'))return;const s=ensure(read()),tasks=s.tasks.filter(active),open=tasks.filter(x=>!x.done),done=tasks.filter(x=>x.done),overdue=open.filter(x=>x.date&&x.date<today());host.innerHTML=`<div class="panel task-engine te-v2"><div class="te-summary"><div><span class="eyebrow">TASK ENGINE</span><h2>Execution queue</h2><p>${open.length} open · ${done.length} completed · ${overdue.length} overdue</p></div><button type="button" class="primary" data-te-new>＋ new task</button></div><div class="te-metrics"><span><b>${tasks.filter(x=>x.date===today()).length}</b> today</span><span><b>${overdue.length}</b> overdue</span><span><b>${open.filter(x=>x.priority==='high').length}</b> high priority</span><span><b>${done.length}</b> completed</span></div><div class="te-filters"><input id="te-search" placeholder="Search tasks..." aria-label="Search tasks"><select id="te-filter"><option value="all">All tasks</option><option value="today">Today</option><option value="overdue">Overdue</option><option value="open">Open</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option><option value="high">High priority</option></select><select id="te-sort"><option value="date">Due date</option><option value="priority">Priority</option><option value="created">Newest</option></select></div><div id="te-list"></div></div>`;paint()}
   function paint(){const box=document.querySelector('#te-list');if(!box)return;const s=ensure(read()),filter=document.querySelector('#te-filter')?.value||'all',q=(document.querySelector('#te-search')?.value||'').trim().toLowerCase(),sort=document.querySelector('#te-sort')?.value||'date',td=today();let tasks=filter==='cancelled'?s.tasks.filter(x=>x.status==='cancelled'):s.tasks.filter(active);tasks=tasks.filter(x=>{if(q&&!`${x.title} ${x.notes||''} ${x.priority}`.toLowerCase().includes(q))return false;if(filter==='today')return x.date===td;if(filter==='overdue')return !!(x.date&&x.date<td&&!x.done);if(filter==='open')return !x.done;if(filter==='completed')return !!x.done;if(filter==='cancelled')return x.status==='cancelled';if(filter==='high')return x.priority==='high';return true});const rank={high:0,medium:1,low:2};tasks.sort((a,b)=>sort==='priority'?rank[a.priority]-rank[b.priority]:sort==='created'?String(b.createdAt||'').localeCompare(String(a.createdAt||'')):String(a.date||'9999').localeCompare(String(b.date||'9999')));box.innerHTML=tasks.length?tasks.map(x=>taskRow(x,s)).join(''):`<div class="te-empty"><b>No tasks in this view.</b><span>Try another filter or create a task.</span></div>`}
   window.ELIFTaskEngine={openNew:()=>openModal('New task',form()),refresh};
+  // Capture task deletion before the legacy app click handler can intercept it.
+  document.addEventListener('click',e=>{
+    const button=e.target.closest('button');
+    if(!button)return;
+    if(button.dataset.teDelete){
+      e.preventDefault();e.stopImmediatePropagation();
+      const id=button.dataset.teDelete;
+      openModal('Delete task?', '<p>This permanently deletes the task and its subtasks.</p><div class="actions"><button type="button" class="ghost" data-te-close>Keep task</button><button type="button" class="primary" data-te-confirm-delete="'+esc(id)+'">Delete permanently</button></div>');
+      return;
+    }
+    if(button.dataset.teConfirmDelete){
+      e.preventDefault();e.stopImmediatePropagation();
+      const id=button.dataset.teConfirmDelete;
+      try{
+        const s=ensure(read());
+        const before=s.tasks.length;
+        s.tasks=s.tasks.filter(x=>String(x.id)!==String(id)&&String(x.parentId)!==String(id));
+        if(s.tasks.length===before)throw new Error('Task was not found in saved data');
+        const saved=write(s);
+        if(saved.tasks.some(x=>String(x.id)===String(id)||String(x.parentId)===String(id)))throw new Error('Task deletion verification failed');
+        closeModal();refresh();
+        if(typeof window.toast==='function')window.toast('Task deleted ✓');
+      }catch(err){
+        console.error('ELIF OS task delete failed',err);
+        const m=document.querySelector('#modal .modalbox');
+        if(m){let p=m.querySelector('[data-delete-error]');if(!p){p=document.createElement('p');p.dataset.deleteError='1';p.className='error';m.appendChild(p)}p.textContent='Could not delete task. Your data has not been intentionally cleared.'}
+      }
+    }
+  },true);
   document.addEventListener('click',e=>{
     const button=e.target.closest('button');if(!button)return;
     if(button.matches('[data-te-new]')){e.preventDefault();e.stopPropagation();openModal('New task',form());return}
